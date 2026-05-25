@@ -114,7 +114,7 @@
             background-color: var(--pink-card);
             border: 3px dashed var(--pink-card-border);
             border-radius: 16px;
-            height: 350px; /* 大面積預留 */
+            height: 380px; /* 大面積預留 */
             position: relative;
             padding: 20px;
             box-sizing: border-box;
@@ -122,9 +122,16 @@
             margin-bottom: 25px;
         }
 
+        /* 左右分割版面 */
+        .pink-card-content {
+            display: flex;
+            height: calc(100% - 50px); /* 留空間給按鈕 */
+            gap: 20px;
+        }
+
         .pink-card textarea {
-            width: 100%;
-            height: calc(100% - 60px); /* 留空間給按鈕 */
+            flex: 1; /* 自動填滿左側 */
+            height: 100%;
             background: transparent;
             border: none;
             resize: none;
@@ -136,6 +143,18 @@
 
         .pink-card textarea::placeholder {
             color: #d8969e;
+        }
+
+        /* 題目專屬圖片樣式 */
+        .pink-card img {
+            display: none; /* 預設隱藏，由JS控制 */
+            max-width: 45%; 
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            background-color: #fff;
+            padding: 5px;
         }
 
         /* 解題按鈕 */
@@ -211,7 +230,10 @@
         <div class="question-text" id="q-text">題目文字載入中...</div>
 
         <div class="pink-card">
-            <textarea placeholder="點擊這裡，將這張粉紅卡片當作你的計算紙寫下過程吧... ✏️"></textarea>
+            <div class="pink-card-content">
+                <textarea placeholder="點擊這裡，將這張粉紅卡片當作你的計算紙寫下過程吧... ✏️"></textarea>
+                <img id="q-image" src="" alt="案件圖片線索">
+            </div>
             <button class="solve-btn" id="solveBtn" onclick="toggleSolution()">解題 💡</button>
         </div>
 
@@ -220,11 +242,11 @@
 </div>
 
 <script>
-    // 34 道題目的資料庫 (已過濾敏感字眼，優化故事情境)
+    // 34 道題目的資料庫，並為特定題目加入 image 屬性
     const questionsData = [
         {
-            text: "大偵探在現場發現了一張超市收據，上面寫著：「一打線索卡賣 36 元，嫌疑犯買了半打線索卡和一盒 15 元的放大鏡保護殼。」為了核對嫌疑犯錢包裡的現金額度，請問這張收據的總金額是多少元？",
-            steps: ["1. 依據常識，一打是 12 張，半打則是 6 張（即一打的一半）。", "2. 計算半打線索卡的價錢：36 ÷ 2 = 18（元）", "3. 計算總花費金額：18 + 15 = 33（元）"],
+            text: "大偵探在現場發現了一張超市收據，上面寫著：「一打寵物小精靈卡賣 36 元，嫌疑犯買了半打寵物小精靈卡和一個 15 元的精靈球。」為了核對嫌疑犯錢包裡的現金額度，請問這張收據的總金額是多少元？",
+            steps: ["1. 依據常識，一打是 12 張，半打則是 6 張（即一打的一半）。", "2. 計算半打寵物小精靈卡的價錢：36 ÷ 2 = 18（元）", "3. 計算總花費金額：18 + 15 = 33（元）"],
             ans: "這張收據的總金額是 33 元。"
         },
         {
@@ -308,17 +330,20 @@
             ans: "每個正方形的邊長是 16 厘米。"
         },
         {
-            text: "金庫門前有一塊不規則 L 形的電子感應地板。經測量，該圖形的上方橫邊長 6 cm，左側豎邊長 4 cm，右側凹進去的豎邊長 2 cm，下方最長橫邊為 10 cm。請問這塊感應地板的周界是多少厘米？",
-            steps: ["1. 運用「平移法」，不規則 L 形內部凹陷的水平與垂直線段，可以向外平移形成一個大長方形。", "2. 平移後，大長方形的長是 10 cm、寬是 4 cm。", "3. 計算周界：（10 + 4）× 2 = 14 × 2 = 28（厘米）"],
-            ans: "這塊感應地板的周界是 28 厘米。"
+            text: "金庫門前有一塊不規則 L 形的電子感應地板。經測量，該圖形的上方橫邊長 3 cm，左側豎邊長 12 cm，下方最長橫邊為 10 cm。偵探必須輸入其總周界才能關閉警報，請問這塊感應地板的周界是多少厘米？",
+            image: "18.jpg",
+            steps: ["1. 運用「平移法」，不規則 L 形內部凹陷的水平與垂直線段，可以向外平移形成一個大長方形。", "2. 平移後，大長方形的長（最大寬度）是 10 cm、寬（最大高度）是 12 cm。", "3. 計算周界：（10 + 12）× 2 = 22 × 2 = 44（厘米）"],
+            ans: "這塊感應地板的周界是 44 厘米。"
         },
         {
             text: "保險箱表面彈出了第二道幾何防禦網，是一個不規則的階梯形圖形。總寬度為 12 cm，總高度為 8 cm。請運用平移法算出，這道幾何機關圖形的總周界是多少厘米？",
+            image: "19.jpg",
             steps: ["1. 根據平移原理，所有水平階梯線段向外平移後，等於底部總寬度的 2 倍。", "2. 所有垂直階梯線段向外平移後，等於側邊總高度的 2 倍。", "3. 計算：（12 + 8）× 2 = 20 × 2 = 40（厘米）"],
             ans: "總周界是 40 厘米。"
         },
         {
             text: "大偵探把兩塊大小完全相同的正方形拼圖證物卡拼成了一個大長方形。已知原本正方形的邊長是 12 厘米，請問拼成的大長方形的周界是多少厘米？",
+            image: "20.jpg",
             steps: ["1. 兩塊正方形橫向拼接後，大長方形的長度變成：12 × 2 = 24（厘米）", "2. 大長方形的寬度依然保持不變：12（厘米）", "3. 計算大長方形的周界：（長 + 寬）× 2 = （24 + 12）× 2 = 72（厘米）"],
             ans: "拼成的大長方形的周界是 72 厘米。"
         },
@@ -378,9 +403,9 @@
             ans: "這條尼龍繩還剩下 1 又 1/4 米。"
         },
         {
-            text: "嫌犯正逃往圖書館，總距離是一公里（1 km）。大偵探小明負責追捕，目前他已經走了 <div class='fraction'><span class='num'>3</span><span>10</span></div> 公里。為了在全路程的正中央（中點）設卡攔截，小明還要走多遠？",
+            text: "嫌犯正逃往圖書館，總距離是一公里（1 km）。大偵探從學校出發負責沿途追捕，目前他已經走了 <div class='fraction'><span class='num'>3</span><span>10</span></div> 公里。為了在全路程的正中央（中點）設卡攔截，請問大偵探還要走多遠才能到達中點？",
             steps: ["1. 一公里的中點（一半）是 1/2 公里，擴分後等於 5/10 公里。", "2. 用中點位置減去已走距離：5/10 - 3/10 = 2/10（公里）", "3. 化簡分數：2/10 = 1/5（公里）"],
-            ans: "小明還要走 1/5 公里。"
+            ans: "大偵探還要走 1/5 公里。"
         },
         {
             text: "大偵探在兩處窩點共逮捕了兩組涉案嫌疑人，兩組共有 42 人。經審訊得知，第一組的人數比第二組多 6 人。請問這兩組各有多少人？",
@@ -399,6 +424,7 @@
     const questionDisplay = document.getElementById('question-display');
     const qTitle = document.getElementById('q-title');
     const qText = document.getElementById('q-text');
+    const qImage = document.getElementById('q-image');
     const solutionBox = document.getElementById('solutionBox');
     const solveBtn = document.getElementById('solveBtn');
     
@@ -424,6 +450,15 @@
         qTitle.innerText = `案件 ${index + 1}`;
         qText.innerHTML = qData.text;
         
+        // 判斷是否有對應圖片，若有則顯示
+        if (qData.image) {
+            qImage.src = qData.image;
+            qImage.style.display = 'block';
+        } else {
+            qImage.style.display = 'none';
+            qImage.src = '';
+        }
+
         // 清空粉紅卡片的文字並隱藏解答
         document.querySelector('.pink-card textarea').value = '';
         solutionBox.style.display = 'none';
